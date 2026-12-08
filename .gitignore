@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local databases and biometric data
+instance/*
+!instance/.gitkeep
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor/OS files
+.DS_Store
+.vscode/
+.idea/

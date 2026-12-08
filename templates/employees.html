@@ -1,90 +1,10 @@
 {% extends "base.html" %}
+{% block title %}People{% endblock %}{% block page_name %}People{% endblock %}
 {% block content %}
-<h1 class="mb-4">👥 Employee Management</h1>
-
-<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
-    ➕ Add New Employee
-</button>
-
-<div class="card">
-    <div class="card-header">
-        <h5>Employee List</h5>
-    </div>
-    <div class="card-body">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Department</th>
-                    <th>Status</th>
-                    <th>Last Login</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for employee, role in employees %}
-                <tr>
-                    <td>{{ employee.employee_id }}</td>
-                    <td>{{ employee.full_name }}</td>
-                    <td>{{ employee.email }}</td>
-                    <td><span class="badge bg-info">{{ role.role_name }}</span></td>
-                    <td>{{ employee.department }}</td>
-                    <td>
-                        <span class="badge {% if employee.is_active %}bg-success{% else %}bg-danger{% endif %}">
-                            {{ 'Active' if employee.is_active else 'Inactive' }}
-                        </span>
-                    </td>
-                    <td>{{ employee.last_login.strftime('%Y-%m-%d %H:%M') if employee.last_login else 'Never' }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Add Employee Modal -->
-<div class="modal fade" id="addEmployeeModal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add New Employee</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form method="POST" action="{{ url_for('add_employee') }}">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">First Name</label>
-                        <input type="text" class="form-control" name="first_name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Last Name</label>
-                        <input type="text" class="form-control" name="last_name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-control" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Role</label>
-                        <select class="form-control" name="role_id" required>
-                            {% for role in roles %}
-                            <option value="{{ role.role_id }}">{{ role.role_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Department</label>
-                        <input type="text" class="form-control" name="department" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Add Employee</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<div class="page-heading"><div><p class="eyebrow">DIRECTORY <span class="eyebrow-line"></span> 02 / 04</p><h1>People & access</h1><p class="page-subtitle">Manage demo employee profiles and consent-based enrollment.</p></div><button class="button button-dark" type="button" data-open-dialog="add-person">Add person <span>＋</span></button></div>
+<div class="notice notice-subtle"><span class="notice-icon">i</span><p>Use fictional data for demonstrations. Face templates are sensitive biometric data, even though camera images are discarded after processing.</p></div>
+<section class="section-block people-section"><div class="section-heading"><div><p class="eyebrow">EMPLOYEE DIRECTORY</p><h2>{{ employees|length }} profile{{ '' if employees|length == 1 else 's' }}</h2></div></div><div class="table-wrap"><table><thead><tr><th>PERSON</th><th>ROLE</th><th>DEPARTMENT</th><th>BIOMETRIC</th><th>LAST CHECK</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for employee in employees %}<tr><td><strong>{{ employee.full_name }}</strong><small>{{ employee.email }}</small></td><td>{{ employee.role.name }}</td><td>{{ employee.department }}</td><td>{% if employee.id in enrolled_ids %}<span class="pill pill-success">Enrolled</span>{% else %}<span class="pill pill-neutral">Not enrolled</span>{% endif %}</td><td>{{ employee.last_login.strftime('%d %b %Y') if employee.last_login else '—' }}</td><td><form method="post" action="{{ url_for('delete_employee', employee_id=employee.id) }}" data-confirm="Delete {{ employee.full_name }} and erase their biometric template and logs?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button danger-text" type="submit" aria-label="Delete {{ employee.full_name }}" title="Delete profile">×</button></form></td></tr>{% else %}<tr><td colspan="6" class="empty-cell"><span class="empty-mark">♙</span><strong>No people added</strong><small>Add a fictional demo profile to explore enrollment.</small></td></tr>{% endfor %}
+</tbody></table></div></section>
+<dialog class="person-dialog" id="add-person"><form method="post" action="{{ url_for('add_employee') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="dialog-top"><div><p class="eyebrow">NEW PROFILE</p><h2>Add a person</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div><label>First name<input name="first_name" maxlength="80" autocomplete="given-name" required></label><label>Last name<input name="last_name" maxlength="80" autocomplete="family-name" required></label><label>Work email<input name="email" type="email" maxlength="160" autocomplete="email" required></label><label>Role<select name="role_id" required>{% for role in roles %}<option value="{{ role.id }}">{{ role.name }}</option>{% endfor %}</select></label><label>Department<input name="department" maxlength="100" required></label><div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Create profile</button></div></form></dialog>
 {% endblock %}

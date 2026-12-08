@@ -1,47 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}{% block page_name %}Audit trail{% endblock %}
 {% block content %}
-<h1 class="mb-4">📋 Authentication Audit Logs</h1>
-
-<div class="card">
-    <div class="card-header">
-        <h5>🔍 Recent Authentication Attempts</h5>
-    </div>
-    <div class="card-body">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Log ID</th>
-                    <th>Timestamp</th>
-                    <th>Employee</th>
-                    <th>Result</th>
-                    <th>Confidence</th>
-                    <th>Location</th>
-                    <th>Processing Time</th>
-                    <th>Failure Reason</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for log, employee in logs %}
-                <tr>
-                    <td>{{ log.log_id }}</td>
-                    <td>{{ log.attempt_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                    <td>
-                        <strong>{{ employee.full_name }}</strong><br>
-                        <small class="text-muted">{{ employee.department }}</small>
-                    </td>
-                    <td>
-                        <span class="badge {% if log.result == 'SUCCESS' %}bg-success{% else %}bg-danger{% endif %}">
-                            {{ log.result }}
-                        </span>
-                    </td>
-                    <td>{{ "%.1f"|format(log.confidence_score * 100) }}%</td>
-                    <td>{{ log.device_location }}</td>
-                    <td>{{ log.processing_time_ms }}ms</td>
-                    <td>{{ log.failure_reason or '-' }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+<div class="page-heading"><div><p class="eyebrow">EVENT HISTORY <span class="eyebrow-line"></span> 04 / 04</p><h1>Audit trail</h1><p class="page-subtitle">The latest 100 identity checks, including unmatched attempts.</p></div><span class="env-badge">RETENTION · LOCAL DATABASE</span></div>
+<div class="notice notice-subtle"><span class="notice-icon">i</span><p>Unmatched attempts do not retain a person's image or identity. Deleting an employee removes their linked event history.</p></div>
+<section class="section-block"><div class="table-wrap"><table><thead><tr><th>EVENT</th><th>PERSON</th><th>RESULT</th><th>DISTANCE</th><th>PROCESSING</th><th>DETAIL</th></tr></thead><tbody>
+{% for log in logs %}<tr><td><strong>#{{ log.id }}</strong><small>{{ log.attempt_timestamp.strftime('%d %b %Y · %H:%M:%S') }} UTC</small></td><td>{{ log.employee.full_name if log.employee else 'Unmatched attempt' }}<small>{{ log.employee.department if log.employee else 'Identity not retained' }}</small></td><td><span class="pill {{ 'pill-success' if log.result == 'MATCH' else 'pill-failed' }}">{{ log.result|replace('_', ' ')|title }}</span></td><td>{{ '%.2f'|format(log.match_distance) if log.match_distance is not none else '—' }}</td><td>{{ log.processing_time_ms }} ms</td><td>{{ log.failure_reason or 'Threshold met' }}</td></tr>{% else %}<tr><td colspan="6" class="empty-cell"><span class="empty-mark">≋</span><strong>No events recorded</strong><small>Check results will appear here.</small></td></tr>{% endfor %}
+</tbody></table></div></section>
 {% endblock %}
